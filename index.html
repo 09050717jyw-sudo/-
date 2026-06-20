@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>차이나 브리핑 (China Briefing) - 중국어 시사 학습 플랫폼</title>
+    <!-- 구글 폰트 적용 (Outfit & Noto Sans KR) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- 메인 스타일시트 링크 -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dark-theme">
+    <!-- 백그라운드 그라디언트 효과를 위한 장식 요소 -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- 1. 인증 화면 (로그인 / 회원가입) -->
+    <div id="auth-container" class="auth-wrapper active">
+        <div class="auth-card glass">
+            <div class="auth-logo">
+                <span class="china-badge">🇨🇳</span>
+                <h1>China Briefing</h1>
+                <p>대학생을 위한 중국 뉴스 & 시사 어휘 학습 플랫폼</p>
+            </div>
+            
+            <!-- 로그인 폼 -->
+            <form id="login-form" class="auth-form active">
+                <h2>로그인</h2>
+                <div class="input-group">
+                    <label for="login-email">이메일</label>
+                    <input type="email" id="login-email" required placeholder="example@univ.ac.kr">
+                </div>
+                <div class="input-group">
+                    <label for="login-password">비밀번호</label>
+                    <input type="password" id="login-password" required placeholder="비밀번호 입력">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">로그인</button>
+                <p class="auth-switch">계정이 없으신가요? <a href="#" id="switch-to-register">회원가입하기</a></p>
+            </form>
+
+            <!-- 회원가입 폼 -->
+            <form id="register-form" class="auth-form">
+                <h2>회원가입</h2>
+                <div class="input-group">
+                    <label for="register-email">이메일 주소</label>
+                    <input type="email" id="register-email" required placeholder="student@university.ac.kr">
+                </div>
+                <div class="input-group">
+                    <label for="register-password">비밀번호</label>
+                    <input type="password" id="register-password" required placeholder="비밀번호 설정">
+                </div>
+                <div class="input-group">
+                    <label for="register-dept">학과명</label>
+                    <input type="text" id="register-dept" required placeholder="예: 중어중문학과, 일어일문학과">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">가입하기</button>
+                <p class="auth-switch">이미 계정이 있으신가요? <a href="#" id="switch-to-login">로그인하기</a></p>
+            </form>
+            
+            <div id="auth-error" class="error-alert hide"></div>
+        </div>
+    </div>
+
+    <!-- 2. 메인 서비스 화면 (로그인 후 노출) -->
+    <div id="main-container" class="app-wrapper hide">
+        <!-- 상단 내비게이션 바 -->
+        <header class="navbar glass">
+            <div class="nav-logo">
+                <span class="logo-icon">🇨🇳</span>
+                <span class="logo-text">China Briefing</span>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-link active" data-tab="dashboard">대시보드</button>
+                <button class="nav-link" data-tab="workspace">학습하기</button>
+                <button class="nav-link" data-tab="wordbook">나의 단어장</button>
+                <button class="nav-link" data-tab="statistics">학습 통계</button>
+            </nav>
+            <div class="nav-profile">
+                <span id="user-dept" class="dept-badge">중어중문학과</span>
+                <span id="user-email" class="user-name">user@univ.ac.kr</span>
+                <button id="btn-logout" class="btn btn-outline btn-sm">로그아웃</button>
+            </div>
+        </header>
+
+        <!-- 메인 콘텐츠 영역 (Tab Switching) -->
+        <main class="content-area">
+            
+            <!-- A. 대시보드 탭 -->
+            <section id="tab-dashboard" class="tab-pane active">
+                <div class="welcome-banner glass">
+                    <div class="welcome-text">
+                        <h1>안녕하세요, <span id="welcome-email">학생</span>님! 👋</h1>
+                        <p>학과: <span id="welcome-dept">-</span> | 오늘도 유익한 중국 시사 뉴스로 중국어 독해력을 넓혀보세요.</p>
+                    </div>
+                    <button class="btn btn-primary btn-lg" onclick="switchTab('workspace')">새로운 기사 학습 시작</button>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- 최근 학습 기사 목록 -->
+                    <div class="dashboard-card glass">
+                        <div class="card-header">
+                            <h3>최근 읽은 기사</h3>
+                            <button class="btn btn-link" onclick="switchTab('workspace')">전체보기</button>
+                        </div>
+                        <div class="card-body">
+                            <ul id="recent-articles-list" class="recent-list">
+                                <li class="empty-state">최근에 읽은 기사가 없습니다. '학습하기'에서 새로운 기사를 불러오세요!</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 미니 대시보드 통계 카드 -->
+                    <div class="dashboard-card glass">
+                        <div class="card-header">
+                            <h3>오늘의 학습 요약</h3>
+                            <button class="btn btn-link" onclick="switchTab('statistics')">자세히 보기</button>
+                        </div>
+                        <div class="card-body mini-stats-grid">
+                            <div class="mini-stat-item">
+                                <span class="stat-icon">🕒</span>
+                                <div class="stat-info">
+                                    <h4 id="dash-stat-time">0분</h4>
+                                    <p>총 학습 시간</p>
+                                </div>
+                            </div>
+                            <div class="mini-stat-item">
+                                <span class="stat-icon">📰</span>
+                                <div class="stat-info">
+                                    <h4 id="dash-stat-articles">0개</h4>
+                                    <p>읽은 기사 수</p>
+                                </div>
+                            </div>
+                            <div class="mini-stat-item">
+                                <span class="stat-icon">💾</span>
+                                <div class="stat-info">
+                                    <h4 id="dash-stat-words">0개</h4>
+                                    <p>저장된 단어</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- B. 학습하기(워크스페이스) 탭 -->
+            <section id="tab-workspace" class="tab-pane">
+                <!-- 기사 가져오기 입력 영역 -->
+                <div id="workspace-input-area" class="input-selection-container glass">
+                    <h2>중국어 기사 가져오기</h2>
+                    <p class="subtitle">중국 기사 링크를 입력하거나 직접 중국어 텍스트를 붙여넣어 학습 자료를 생성하세요.</p>
+                    
+                    <!-- 입력 방식 선택 탭 -->
+                    <div class="tab-controls">
+                        <button class="tab-btn active" data-input-mode="url">기사 링크(URL) 분석</button>
+                        <button class="tab-btn" data-input-mode="text">직접 텍스트 입력</button>
+                    </div>
+
+                    <!-- 1. URL 입력 모드 -->
+                    <div id="input-mode-url" class="input-panel active">
+                        <div class="input-row">
+                            <input type="url" id="article-url" placeholder="https://news.sina.com.cn/... 또는 http://..." class="input-field">
+                            <button id="btn-scrape" class="btn btn-primary">본문 추출하기</button>
+                        </div>
+                        <p class="input-tip">💡 신화망(Xinhua), 인민망(People's Daily), 시나뉴스 등 중국 언론사의 뉴스 링크를 지원합니다.</p>
+                    </div>
+
+                    <!-- 2. 직접 텍스트 입력 모드 -->
+                    <div id="input-mode-text" class="input-panel">
+                        <div class="input-col">
+                            <input type="text" id="article-custom-title" placeholder="학습용 제목을 입력하세요 (선택)" class="input-field mb-2">
+                            <textarea id="article-text" placeholder="중국어 뉴스, SNS, 학습 텍스트 등을 여기에 붙여넣으세요..." class="textarea-field"></textarea>
+                            <button id="btn-analyze-text" class="btn btn-primary mt-2">AI 시사 분석 시작</button>
+                        </div>
+                    </div>
+
+                    <!-- 로딩 스피너 및 진행 상태 메시지 -->
+                    <div id="workspace-loader" class="loader-overlay hide">
+                        <div class="spinner"></div>
+                        <h3 id="loader-status">기사 수집 중...</h3>
+                        <p>AI가 요약, 번역 및 HSK 어휘 데이터를 구성하고 있습니다. 잠시만 기다려 주세요.</p>
+                    </div>
+                </div>
+
+                <!-- 분석 완료된 워크스페이스 작업 공간 (기사 뷰어 + AI 분석결과 탭) -->
+                <div id="workspace-viewer-area" class="workspace-grid hide">
+                    <!-- 왼쪽: 기사 원문 및 인터랙티브 번역 뷰어 -->
+                    <div class="workspace-left glass">
+                        <div class="viewer-header">
+                            <span class="active-badge">학습 모드 작동 중</span>
+                            <span id="study-timer" class="timer-display">⏱️ 00:00</span>
+                            <h2 id="view-article-title">중국 기사 제목</h2>
+                            <a id="view-article-original-link" href="#" target="_blank" class="original-link">원문 링크 열기 ↗</a>
+                        </div>
+                        <div class="viewer-body">
+                            <!-- 여기에 중국어 문장들이 인터랙티브 요소로 동적 바인딩 됨 -->
+                            <div id="interactive-article-content" class="chinese-content-flow">
+                            </div>
+                        </div>
+                        <div class="viewer-footer">
+                            <p class="footer-tip">💡 중국어 문장을 클릭하면 <strong>병음(Pinyin) 및 직역 / 의역</strong>을 확인할 수 있습니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- 오른쪽: AI 분석 결과 탭 패널 (요약, HSK 단어장, 배경지식) -->
+                    <div class="workspace-right glass">
+                        <div class="analysis-tabs">
+                            <button class="analysis-tab-btn active" data-analysis-tab="summary">AI 핵심요약</button>
+                            <button class="analysis-tab-btn" data-analysis-tab="vocab">HSK 단어장</button>
+                            <button class="analysis-tab-btn" data-analysis-tab="background">시사 배경지식</button>
+                        </div>
+                        
+                        <!-- 1. 핵심 요약 탭 -->
+                        <div id="analysis-tab-summary" class="analysis-tab-content active">
+                            <div class="summary-section">
+                                <h4>핵심 요약 (3줄)</h4>
+                                <ul id="summary-points-list" class="styled-list">
+                                    <!-- 3줄 요약 목록 -->
+                                </ul>
+                            </div>
+                            <div class="summary-section">
+                                <h4>핵심 사건</h4>
+                                <ul id="summary-events-list" class="styled-list">
+                                    <!-- 사건 목록 -->
+                                </ul>
+                            </div>
+                            <div class="summary-section">
+                                <h4>주요 인물 / 조직</h4>
+                                <div id="summary-figures-tags" class="tags-container">
+                                    <!-- 인물 태그 -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. HSK 단어장 탭 -->
+                        <div id="analysis-tab-vocab" class="analysis-tab-content">
+                            <div class="vocab-filter-row">
+                                <label for="hsk-filter">HSK 급수 필터:</label>
+                                <select id="hsk-filter" class="select-field">
+                                    <option value="all">전체보기</option>
+                                    <option value="HSK 4급">HSK 4급 이하</option>
+                                    <option value="HSK 5급">HSK 5급</option>
+                                    <option value="HSK 6급">HSK 6급</option>
+                                    <option value="advanced">고급 어휘</option>
+                                </select>
+                            </div>
+                            <div class="vocab-list-wrapper">
+                                <table class="vocab-table">
+                                    <thead>
+                                        <tr>
+                                            <th>단어/병음</th>
+                                            <th>품사/뜻</th>
+                                            <th>예문 (클릭하여 번역 확인)</th>
+                                            <th>저장</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vocab-table-body">
+                                        <!-- HSK 단어 목록 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 3. 시사 배경지식 탭 -->
+                        <div id="analysis-tab-background" class="analysis-tab-content">
+                            <div id="background-cards-container" class="background-cards-grid">
+                                <!-- 시사 배경 지식 카드 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- C. 나의 단어장 탭 -->
+            <section id="tab-wordbook" class="tab-pane">
+                <div class="wordbook-header-section">
+                    <div class="header-title">
+                        <h2>나의 개인 단어장 📂</h2>
+                        <p>기사에서 저장한 단어들을 모아 복습하고 암기 여부를 체크할 수 있습니다.</p>
+                    </div>
+                    <button id="btn-start-flashcards" class="btn btn-secondary">🎴 플래시카드 학습 모드 시작</button>
+                </div>
+
+                <div class="wordbook-filter-bar glass">
+                    <input type="text" id="wordbook-search" placeholder="단어 또는 뜻 검색..." class="input-field wordbook-search-input">
+                    <div class="wordbook-filters">
+                        <button class="filter-chip active" data-wordbook-filter="all">전체</button>
+                        <button class="filter-chip" data-wordbook-filter="unmemorized">미암기</button>
+                        <button class="filter-chip" data-wordbook-filter="memorized">암기 완료</button>
+                    </div>
+                </div>
+
+                <div class="wordbook-grid" id="wordbook-list-container">
+                    <!-- 개인 저장 단어 카드들이 동적 생성됨 -->
+                </div>
+            </section>
+
+            <!-- D. 학습 통계 탭 -->
+            <section id="tab-statistics" class="tab-pane">
+                <h2>나의 학습 리포트 📊</h2>
+                <p class="subtitle">그동안의 중국 뉴스 독해 및 단어 암기 활동을 일목요연하게 시각화하여 확인하세요.</p>
+
+                <!-- 주요 통계 누적 요약 카드 -->
+                <div class="stats-summary-row">
+                    <div class="stat-card glass">
+                        <div class="card-body">
+                            <span class="card-icon">⚡</span>
+                            <h3>총 학습 시간</h3>
+                            <h2 id="stat-total-time">0분</h2>
+                            <p>학습 세션 누적</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="card-body">
+                            <span class="card-icon">📚</span>
+                            <h3>읽은 기사 수</h3>
+                            <h2 id="stat-total-articles">0개</h2>
+                            <p>완료한 시사 분석</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="card-body">
+                            <span class="card-icon">🔥</span>
+                            <h3>저장한 단어 수</h3>
+                            <h2 id="stat-total-words">0개</h2>
+                            <p>나만의 단어 누적</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 차트 영역 -->
+                <div class="charts-row">
+                    <div class="chart-card glass">
+                        <h3>📅 최근 주간 학습 현황 (분 단위)</h3>
+                        <div class="chart-body" id="weekly-chart-container">
+                            <!-- SVG 차트가 여기에 드로잉 됨 -->
+                            <svg id="weekly-svg-chart" width="100%" height="260"></svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 3. 문장 상세 번역 팝오버 툴팁 (인터랙티브 기사 뷰어용) -->
+    <div id="translation-popover" class="translation-popover glass hide">
+        <div class="popover-arrow"></div>
+        <div class="popover-header">
+            <span class="popover-title">중국어 문장 분석</span>
+            <button id="btn-close-popover" class="popover-close-btn">&times;</button>
+        </div>
+        <div class="popover-body">
+            <div class="analysis-block">
+                <span class="block-label">원문</span>
+                <p id="popover-original" class="block-content chinese-text"></p>
+            </div>
+            <div class="analysis-block">
+                <span class="block-label">병음(Pinyin)</span>
+                <p id="popover-pinyin" class="block-content pinyin-text"></p>
+            </div>
+            
+            <!-- 번역 스위칭 탭 -->
+            <div class="popover-tabs">
+                <button class="popover-tab-btn active" data-popover-tab="liberal">의역 (자연스러운 한국어)</button>
+                <button class="popover-tab-btn" data-popover-tab="literal">직역 (직접 해설 번역)</button>
+            </div>
+            
+            <div class="popover-tab-content active" id="popover-trans-liberal">
+                <p id="popover-liberal-text" class="translation-text"></p>
+            </div>
+            <div class="popover-tab-content" id="popover-trans-literal">
+                <p id="popover-literal-text" class="translation-text"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 단어장 플래시카드 학습 모달 모드 -->
+    <div id="flashcard-modal" class="modal-overlay hide">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h3>🎴 플래시카드 복습 (암기 퀴즈)</h3>
+                <button id="btn-close-flashcards" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="flashcard-container">
+                    <div class="flashcard" id="flashcard-element">
+                        <!-- 앞면 -->
+                        <div class="card-face card-front">
+                            <span class="card-hsk-pill" id="card-hsk">HSK 5급</span>
+                            <h1 id="card-word">学习</h1>
+                            <p class="hint-text">클릭해서 뜻과 예문 확인</p>
+                        </div>
+                        <!-- 뒷면 -->
+                        <div class="card-face card-back">
+                            <h2 id="card-back-pinyin">xuéxí</h2>
+                            <p id="card-back-part" class="part-of-speech">동사</p>
+                            <h3 id="card-back-meaning">배우다, 학습하다</h3>
+                            <div class="card-example-box">
+                                <p><strong>예문:</strong> <span id="card-back-example">我们每天都学习汉语。</span></p>
+                            </div>
+                            <p class="hint-text text-muted">클릭하면 앞면으로 돌아갑니다</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-controls">
+                    <button id="btn-card-memorized" class="btn btn-success">✅ 암기 완료로 처리</button>
+                    <button id="btn-card-next" class="btn btn-primary">다음 단어 보기 ➔</button>
+                </div>
+                <div class="modal-progress">
+                    <span id="card-progress-text">1 / 10 단어</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 스크립트 파일 로드 -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
